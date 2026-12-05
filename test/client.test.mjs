@@ -186,7 +186,7 @@ async function loadClientHalf() {
  * part: clicking the header records an expansion that a later render performs,
  * exactly as the browser defers it.
  */
-function collapsedRow({ source = 'dsh-conversation-link', senderId = 'session-afbe616a-5e53-499a-88fe-4272445a6a57' } = {}) {
+function collapsedRow({ source = 'plugin:dsh-conversation-link', senderId = 'session-afbe616a-5e53-499a-88fe-4272445a6a57' } = {}) {
   const wrapper = new FakeElement('div', { 'data-open': '' })
   const header = new FakeElement('div', { 'data-disclosure-row': '', 'aria-expanded': 'false' })
   const label = new FakeElement('span', { 'data-context-source': '' })
@@ -292,6 +292,17 @@ test('another producer\'s row is left alone', async () => {
   observed[0].observer.emit([{ addedNodes: [wrapper] }])
   assert.equal(header.clicked, 0)
   assert.equal(wrapper.getAttribute('data-cb-peer-card'), null)
+})
+
+test('a row labelled with the bare package name is still adopted', async () => {
+  const { exports, ctx, observed } = await loadClientHalf()
+  exports.apply(ctx)
+  const row = collapsedRow({ source: 'dsh-conversation-link' })
+
+  observed[0].observer.emit([{ addedNodes: [row.wrapper] }])
+  assert.equal(row.header.clicked, 1, 'the collapsed disclosure is asked to open')
+  observed[0].observer.emit(row.expand())
+  assert.equal(row.wrapper.getAttribute('data-cb-peer-card'), 'true')
 })
 
 test('disposal detaches every listener and the observer', async () => {
