@@ -34,8 +34,15 @@ window.__ModuleLoader__.load({
 		var module = { exports: {} }
 		var exports = module.exports
 
-		/** The `source.plugin` value that identifies this plugin's rows. */
-		const SOURCE_LABEL = 'dsh-conversation-link'
+		/**
+		 * The producer labels this half matches on: the `source.kind` the host half
+		 * writes (`plugin:<package>`, the shape session format v4 requires), plus the
+		 * bare package name a renderer may surface for the same producer.
+		 */
+		const SOURCE_LABELS = new Set(['plugin:dsh-conversation-link', 'dsh-conversation-link'])
+
+		/** This package's own id, used for the injected style tag only. */
+		const PLUGIN_ID = 'dsh-conversation-link'
 
 		/** Marks the wrapper whose disclosure header this half hides. */
 		const CARD_ATTR = 'data-cb-peer-card'
@@ -160,7 +167,7 @@ window.__ModuleLoader__.load({
 			function prepare(root) {
 				if (!(root instanceof Element)) return
 				for (const label of collect(root, '[data-context-source]')) {
-					if (String(label.textContent || '').trim() !== SOURCE_LABEL) continue
+					if (!SOURCE_LABELS.has(String(label.textContent || '').trim())) continue
 					const header = label.closest('[data-disclosure-row]')
 					const wrapper = header === null ? null : header.parentElement
 					if (wrapper === null) continue
@@ -211,7 +218,7 @@ window.__ModuleLoader__.load({
 			}
 
 			const style = document.createElement('style')
-			style.setAttribute('data-plugin', SOURCE_LABEL)
+			style.setAttribute('data-plugin', PLUGIN_ID)
 			style.textContent = CSS
 			document.head.appendChild(style)
 
